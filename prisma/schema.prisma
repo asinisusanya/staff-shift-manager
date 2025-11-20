@@ -1,0 +1,44 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Staff {
+  id        String   @id @default(cuid())
+  name      String
+  department String
+  role      String
+  contact   String
+  status    String   @default("active") // active, inactive
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  shifts Shift[]
+
+  @@index([department])
+  @@index([status])
+}
+
+model Shift {
+  id        String   @id @default(cuid())
+  date      DateTime
+  startTime String   // HH:mm format
+  endTime   String   // HH:mm format
+  staffId   String
+  department String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  staff Staff @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@index([staffId])
+  @@index([date])
+  @@index([department])
+}
